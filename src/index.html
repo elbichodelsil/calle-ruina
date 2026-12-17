@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Calle Ruina · Ponferrada Fighters</title>
+<meta name="description" content="Juego de lucha callejero ambientado en Ponferrada. Arcade, 2 jugadores y online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Inter:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#f2c81e;--p:#ff5c8a;--b:#5cd1ff;--ink:#fff;--bg:#111214}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#cv{position:fixed;left:0;top:0;display:block;image-rendering:auto}
+#ui{position:fixed;inset:0;pointer-events:none}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));pointer-events:auto;background:radial-gradient(ellipse at 50% 40%,rgba(17,18,20,.55),rgba(5,5,7,.92));overflow:auto}
+.scr.on{display:flex}
+h1,h2,h3{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.03em;margin:0;line-height:1.05}
+h2{font-size:clamp(28px,6vh,46px);color:var(--y);text-shadow:3px 3px 0 #000}
+.logo{text-align:center;transform:rotate(-3deg)}
+.logo b{display:block;font:400 clamp(56px,18vh,150px)/.85 Bangers,Impact,sans-serif;color:var(--y);-webkit-text-stroke:3px #000;text-shadow:6px 6px 0 #000,0 0 40px rgba(242,200,30,.35)}
+.logo b+b{color:var(--p);margin-left:1.2em}
+.logo small{display:block;font:clamp(15px,3.4vh,24px) "Permanent Marker",cursive;color:#fff;text-shadow:2px 2px 0 #000;margin-top:1vh}
+.menu{display:flex;flex-direction:column;gap:1.2vh;width:min(360px,90vw)}
+.menu.row{flex-direction:row;flex-wrap:wrap;justify-content:center;width:auto}
+button{font:400 clamp(20px,4.2vh,28px) Bangers,Impact,sans-serif;letter-spacing:.05em;color:#111;background:var(--y);border:3px solid #000;border-radius:10px;padding:.35em 1.1em;min-height:44px;cursor:pointer;box-shadow:4px 4px 0 #000;transition:transform .08s}
+button:hover,button:focus-visible{background:#fff;outline:none;transform:translate(-1px,-1px)}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+button.alt{background:#2a2b30;color:#fff}
+button.pk{background:var(--p)}
+.hint{font-size:13px;color:#bbb;text-align:center;margin:0;max-width:640px}
+/* selección */
+.sel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);gap:2vw;align-items:center;width:min(1100px,100%)}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vh}
+.card{position:relative;aspect-ratio:4/5;border:3px solid #000;border-radius:8px;overflow:hidden;background:#222;cursor:pointer;box-shadow:3px 3px 0 #000}
+.card img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.85)}
+.card span{position:absolute;left:0;right:0;bottom:0;font:400 clamp(13px,2.6vh,20px) Bangers,sans-serif;text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.85));padding:8px 2px 2px}
+.card.c1{outline:4px solid var(--p);outline-offset:-1px}.card.c2{outline:4px solid var(--b);outline-offset:-1px}.card.c1.c2{outline-color:#fff}
+.card.lock1::after,.card.lock2::after{content:"P1";position:absolute;top:3px;left:4px;font:16px Bangers;color:#fff;background:var(--p);padding:0 5px;border-radius:4px}
+.card.lock2::after{content:"P2";left:auto;right:4px;background:var(--b)}
+.pv{text-align:center;display:flex;flex-direction:column;align-items:center}
+.pv canvas{width:100%;max-width:220px;aspect-ratio:1/1.1;height:auto}
+.pv h3{font-size:clamp(26px,5.5vh,40px);text-shadow:3px 3px 0 #000}
+.pv p{margin:0;font-size:clamp(11px,2.1vh,14px);color:#ddd}
+.pv .tag{font:clamp(13px,2.6vh,18px) "Permanent Marker",cursive;color:var(--y)}
+#pv1 h3{color:var(--p)}#pv2 h3{color:var(--b)}
+.pv.wait{opacity:.35}
+/* escenarios */
+#sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vh;width:min(900px,100%)}
+.st{border:3px solid #000;border-radius:8px;overflow:hidden;cursor:pointer;background:#222;box-shadow:3px 3px 0 #000;position:relative}
+.st canvas{width:100%;display:block;aspect-ratio:16/9}
+.st span{position:absolute;left:0;right:0;bottom:0;font:400 clamp(13px,2.5vh,18px) Bangers,sans-serif;background:rgba(0,0,0,.7);padding:2px 6px}
+.st.on{outline:4px solid var(--y)}
+/* vs */
+#s-vs{background:linear-gradient(100deg,#ff5c8a 0 49.6%,#000 49.6% 50.4%,#5cd1ff 50.4%)}
+#vss{font:400 clamp(20px,4vh,30px) Bangers,sans-serif!important;letter-spacing:.05em;text-shadow:2px 2px 0 #000}
+.vsrow{display:flex;align-items:center;justify-content:center;gap:4vw;width:100%}
+.vsf{text-align:center}
+.vsf img{height:min(46vh,280px);aspect-ratio:4/5;object-fit:cover;border:4px solid #000;border-radius:12px;box-shadow:6px 6px 0 #000;display:block}
+.vsf h3{font-size:clamp(30px,7vh,56px);color:#fff;-webkit-text-stroke:2px #000;text-shadow:3px 3px 0 #000;margin-top:1vh}
+.vsx{font:400 clamp(60px,16vh,140px) Bangers;color:var(--y);-webkit-text-stroke:3px #000;text-shadow:5px 5px 0 #000}
+.quote{font:clamp(16px,3.4vh,24px) "Permanent Marker",cursive;background:#000;padding:.4em 1em;border-radius:8px;max-width:90%;text-align:center}
+.shadowimg{filter:brightness(.45) sepia(1) hue-rotate(-60deg) saturate(3)}
+/* historia */
+.box{background:rgba(10,10,12,.92);border:3px solid var(--y);border-radius:14px;padding:clamp(14px,3vh,28px);max-width:720px;box-shadow:6px 6px 0 #000;display:flex;flex-direction:column;gap:1.6vh;align-items:flex-start}
+.box h3{font-size:clamp(26px,5.5vh,40px);color:var(--y)}
+.box p{margin:0;font-size:clamp(15px,2.8vh,18px)}
+.box .who{display:flex;gap:14px;align-items:center}
+.box .who img{width:clamp(56px,13vh,96px);aspect-ratio:4/5;object-fit:cover;border:3px solid #000;border-radius:8px}
+/* online */
+.code{font:400 clamp(48px,12vh,90px) Bangers;letter-spacing:.15em;color:var(--y);-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #000}
+input{font:400 32px Bangers,sans-serif;letter-spacing:.2em;text-transform:uppercase;width:7em;text-align:center;padding:.15em;border:3px solid #000;border-radius:10px;background:#fff;color:#000;min-height:44px}
+.stat{font-size:15px;color:#ddd;text-align:center;max-width:560px;margin:0}
+.ok{color:#7be05a}.bad{color:#ff7b7b}
+/* ayuda */
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;width:min(980px,100%)}
+.help div{background:rgba(0,0,0,.6);border:2px solid #333;border-radius:10px;padding:12px 14px}
+.help h3{color:var(--y);font-size:24px;margin-bottom:6px}
+.help p{margin:3px 0;font-size:14px}
+kbd{font:700 12px Inter,sans-serif;background:#eee;color:#000;border-radius:4px;padding:1px 5px;border-bottom:2px solid #999}
+/* táctil */
+#touch{position:fixed;inset:0;pointer-events:none;display:none}
+#touch.on{display:block}
+.stick{position:absolute;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.25);pointer-events:auto;touch-action:none}
+.knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.6)}
+.tb{position:absolute;border-radius:50%;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;font:400 15px Bangers,sans-serif;letter-spacing:.03em;color:#fff;border:2px solid rgba(0,0,0,.5);opacity:.78;text-shadow:1px 1px 0 #000;padding:0;box-shadow:none;min-height:0}
+.tb.dn{opacity:1;transform:scale(.92)}
+.tb[data-b=P]{background:#d83a3a}.tb[data-b=K]{background:#2f6fd6}.tb[data-b=B]{background:#55575e}.tb[data-b=S]{background:#e0457a}.tb[data-b=T]{background:#c9a011;color:#000;text-shadow:none}
+#hudb{position:fixed;display:none;gap:8px;pointer-events:auto}
+#hudb.on{display:flex}
+#hudb button{font-size:18px;padding:2px 10px;min-height:34px;border-width:2px;box-shadow:2px 2px 0 #000;opacity:.85}
+#mute{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));font-size:16px;padding:2px 10px;min-height:34px;pointer-events:auto;z-index:5;background:#2a2b30;color:#fff;border-width:2px;box-shadow:2px 2px 0 #000}
+#rotate{position:fixed;inset:0;display:none;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:#111214;z-index:10;text-align:center;padding:24px}
+#rotate.on{display:flex}
+#rotate b{font:400 40px Bangers;color:var(--y)}
+.phone{width:60px;height:100px;border:4px solid #fff;border-radius:12px;animation:rot 2s infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.phone{animation:none}}
+@media (max-height:500px){.sel{grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr) minmax(0,.9fr)}.pv canvas{max-width:150px}#grid{gap:6px}.scr{gap:1.2vh}}
+@media (max-width:640px) and (orientation:portrait){.sel{grid-template-columns:1fr 1fr}#grid{grid-column:1/-1;order:-1}#sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="ui">
+  <section id="s-title" class="scr on">
+    <div class="logo"><b>CALLE</b><b>RUINA</b><small>Torneo de lucha · Ponferrada</small></div>
+    <div class="menu">
+      <button data-a="arcade">Historia</button>
+      <button data-a="vs">2 jugadores</button>
+      <button data-a="online" class="pk">Online</button>
+      <button data-a="prac" class="alt">Práctica</button>
+      <button data-a="help" class="alt">Controles</button>
+    </div>
+    <p class="hint" id="tHint">Teclado, pantalla táctil o mando. En el móvil, ponlo en horizontal.</p>
+  </section>
+
+  <section id="s-select" class="scr">
+    <h2 id="selT">Elige luchador</h2>
+    <div class="sel">
+      <div class="pv" id="pv1"><canvas width="220" height="242"></canvas><h3></h3><p class="tag"></p><p class="inf"></p></div>
+      <div id="grid"></div>
+      <div class="pv" id="pv2"><canvas width="220" height="242"></canvas><h3></h3><p class="tag"></p><p class="inf"></p></div>
+    </div>
+    <div class="menu row"><button class="alt" id="selBack">Atrás</button><button id="selOk">¡Elegir!</button></div>
+  </section>
+
+  <section id="s-stage" class="scr">
+    <h2>Elige escenario</h2>
+    <div id="sgrid"></div>
+    <div class="menu row"><button class="alt" id="stBack">Atrás</button><button id="stRand" class="alt">Aleatorio</button><button id="stOk">¡A pelear!</button></div>
+  </section>
+
+  <section id="s-vs" class="scr">
+    <div class="vsrow">
+      <div class="vsf"><img id="vs1" alt=""><h3 id="vsn1"></h3></div>
+      <div class="vsx">VS</div>
+      <div class="vsf"><img id="vs2" alt=""><h3 id="vsn2"></h3></div>
+    </div>
+    <p class="quote" id="vsq"></p>
+    <p class="hint" id="vss" style="color:#fff;font-size:16px"></p>
+  </section>
+
+  <section id="s-story" class="scr">
+    <div class="box"><h3 id="stT"></h3><div class="who"><img id="stI" alt=""><p id="stP"></p></div><p id="stP2"></p><div class="menu row" id="stBtns"></div></div>
+  </section>
+
+  <section id="s-online" class="scr">
+    <h2>Online</h2>
+    <div id="onA" class="menu" style="align-items:center">
+      <button id="onHost" class="pk">Crear sala</button>
+      <p class="stat">o únete con el código de tu colega:</p>
+      <div style="display:flex;gap:10px;align-items:center"><input id="onCode" maxlength="4" autocomplete="off" aria-label="Código de sala"><button id="onJoin">Unirse</button></div>
+    </div>
+    <div id="onB" style="display:none;flex-direction:column;align-items:center;gap:1.5vh">
+      <p class="stat">Código de sala:</p>
+      <div class="code" id="onC">····</div>
+      <div class="menu row"><button id="onCopy" class="alt">Copiar enlace</button><a id="onWa" target="_blank" rel="noopener"><button class="alt" tabindex="-1">Enviar por WhatsApp</button></a></div>
+    </div>
+    <p class="stat" id="onS">Juega contra un amigo desde otro móvil u ordenador.</p>
+    <div class="menu row"><button class="alt" id="onBack">Atrás</button></div>
+  </section>
+
+  <section id="s-res" class="scr">
+    <div class="box" style="align-items:center;text-align:center"><h3 id="rsT"></h3><div class="who"><img id="rsI" alt=""><p id="rsP" class="quote" style="background:none;padding:0"></p></div><div class="menu row" id="rsB"></div></div>
+  </section>
+
+  <section id="s-pause" class="scr">
+    <h2>Pausa</h2>
+    <div class="menu">
+      <button id="psGo">Continuar</button>
+      <button id="psRe" class="alt">Reiniciar combate</button>
+      <button id="psHelp" class="alt">Controles</button>
+      <button id="psOut" class="alt">Salir al menú</button>
+    </div>
+  </section>
+
+  <section id="s-help" class="scr">
+    <h2>Controles</h2>
+    <div class="help">
+      <div><h3>Teclado · Jugador 1</h3>
+        <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> moverse, saltar, agacharse</p>
+        <p><kbd>F</kbd> puño · <kbd>G</kbd> patada · <kbd>H</kbd> bloquear</p>
+        <p><kbd>R</kbd> especial · <kbd>T</kbd> agarre</p>
+        <p>Jugando solo también valen las flechas + <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>I</kbd><kbd>O</kbd></p></div>
+      <div><h3>Teclado · Jugador 2</h3>
+        <p><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> moverse</p>
+        <p><kbd>J</kbd> puño · <kbd>K</kbd> patada · <kbd>L</kbd> bloquear</p>
+        <p><kbd>I</kbd> especial · <kbd>O</kbd> agarre</p>
+        <p>O teclado numérico <kbd>1</kbd>–<kbd>5</kbd>. <kbd>Esc</kbd> pausa.</p></div>
+      <div><h3>Móvil y mando</h3>
+        <p>Joystick a la izquierda, botones a la derecha. En 2 jugadores, cada uno usa su mitad de pantalla.</p>
+        <p>Mando: <kbd>A</kbd> puño, <kbd>B</kbd> patada, <kbd>X</kbd> agarre, <kbd>Y</kbd> especial, gatillos bloquear.</p></div>
+      <div><h3>Golpes</h3>
+        <p><b>Puño, Puño, Patada</b>: combo que lanza al aire. Sigue pegando mientras cae.</p>
+        <p><b>Adelante + Patada</b>: patada lanzadora · <b>Abajo + Patada</b>: barrido</p>
+        <p><b>Agarre</b> (o Puño+Patada): no se bloquea. Escapa pulsando Agarre a tiempo.</p>
+        <p><b>Bloquear</b>: mantén atrás o el botón. De pie paras altos y medios; agachado, bajos.</p>
+        <p><b>Especial</b>: gasta 1/3 de la barra azul. Con la barra llena: <b>SÚPER</b>.</p></div>
+    </div>
+    <div class="menu row"><button id="hpBack">Volver</button></div>
+  </section>
+</div>
+<div id="touch"></div>
+<div id="hudb"><button id="bPause" aria-label="Pausa">II</button></div>
+<button id="mute" aria-label="Sonido">♪ ON</button>
+<div id="rotate"><div class="phone"></div><b>Gira el móvil</b><p>Calle Ruina se juega en horizontal.</p><button id="rotOk" class="alt">Seguir igualmente</button></div>
+<script>/*FACES*/</script>
+<script>/*CORE*/</script>
+<script>/*DRAW*/</script>
+<script>/*UI*/</script>
+</body>
+</html>
